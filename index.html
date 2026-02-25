@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>2026 사과원 살균제 살포체계</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-dark: #6d1a3a;
+    --pink-mid: #c2185b;
+    --pink-light: #e91e8c;
+    --pink-pale: #fce4ec;
+    --pink-bg: #fdf0f5;
+    --pink-border: #f8bbd0;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --gold: #b8860b;
+    --gold-light: #fff8e1;
+    --text: #1a1a1a;
+    --text-light: #555;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'AppleGothic', 'Malgun Gothic', sans-serif;
+    background: var(--pink-bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* ── 헤더 ── */
+  .header {
+    background: linear-gradient(135deg, var(--pink-dark) 0%, var(--pink-mid) 60%, var(--pink-light) 100%);
+    color: white;
+    padding: 20px 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '🍎';
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 56px; opacity: 0.13;
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: 18px; font-weight: 900;
+    line-height: 1.4; letter-spacing: -0.5px;
+  }
+  .header h1 span { color: #ffb3d1; }
+  .header .subtitle {
+    margin-top: 5px; font-size: 11px;
+    opacity: 0.8; font-weight: 300;
+  }
+  .header .source {
+    margin-top: 8px; font-size: 12px; font-weight: 600;
+    color: #ffb3d1;
+    border-top: 1px solid rgba(255,255,255,0.25);
+    padding-top: 7px; display: inline-block;
+  }
+
+  /* ── 품종 탭 ── */
+  .tab-bar {
+    display: flex;
+    background: var(--pink-dark);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .tab-btn {
+    flex: 1; padding: 11px 4px;
+    background: none; border: none;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px; font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab-btn.active {
+    color: white;
+    border-bottom-color: #ffb3d1;
+  }
+
+  /* ── 범례 (접기 가능) ── */
+  .legend-wrap { background: white; border-bottom: 1px solid var(--pink-border); }
+  .legend-toggle {
+    width: 100%; padding: 10px 16px;
+    background: none; border: none;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: var(--pink-mid);
+    font-family: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .legend-toggle .arrow { font-size: 10px; transition: transform 0.2s; }
+  .legend-toggle.open .arrow { transform: rotate(180deg); }
+  .legend-body {
+    display: none;
+    padding: 0 16px 12px;
+    flex-wrap: wrap; gap: 7px;
+  }
+  .legend-body.open { display: flex; }
+  .legend-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text-light);
+  }
+
+  /* ── 카드 목록 ── */
+  .card-list { padding: 10px 12px 24px; }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 6px rgba(194,24,91,0.08);
+    overflow: hidden;
+    border: 1px solid var(--pink-border);
+  }
+  .card.special { border-color: #e57373; }
+
+  /* 카드 헤더 (탭으로 열고 닫기) */
+  .card-header {
+    display: flex; align-items: center;
+    padding: 12px 14px;
+    cursor: pointer; gap: 10px;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .card.special .card-header { background: var(--red-light); }
+
+  .round-badge {
+    min-width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--pink-mid);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 900;
+    flex-shrink: 0;
+  }
+  .card.special .round-badge { background: var(--red); }
+
+  .card-header-info { flex: 1; }
+  .card-header-top {
+    display: flex; align-items: center; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card-time { font-size: 13px; font-weight: 700; color: var(--text); }
+  .card-interval {
+    font-size: 11px; color: var(--text-light);
+    background: #f5f5f5; border-radius: 4px; padding: 1px 6px;
+  }
+  .card-disease {
+    margin-top: 4px; font-size: 11.5px; color: var(--text-light);
+    line-height: 1.4;
+  }
+  .card-disease .fire { color: var(--red); font-weight: 700; }
+
+  .card-arrow {
+    font-size: 11px; color: #bbb;
+    transition: transform 0.2s; flex-shrink: 0;
+  }
+  .card.open .card-arrow { transform: rotate(180deg); }
+
+  /* 카드 바디 */
+  .card-body {
+    display: none;
+    border-top: 1px solid var(--pink-border);
+  }
+  .card.open .card-body { display: block; }
+
+  /* 품종 가로 그리드 */
+  .variety-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-top: none;
+  }
+
+  /* 좁은 화면(360px 이하)에서는 1열로 전환 */
+  @media (max-width: 360px) {
+    .variety-grid {
+      grid-template-columns: 1fr;
+    }
+    .variety-grid .variety-section,
+    .variety-grid .variety-section[style*="grid-column"] {
+      grid-column: 1 / -1 !important;
+      border-right: none;
+      border-bottom: 1px solid #f0d8e4;
+    }
+    .variety-grid .variety-section:last-child {
+      border-bottom: none;
+    }
+  }
+
+  /* 중간 화면(361px~480px)에서는 내용이 많은 경우 줄바꿈 허용 */
+  @media (min-width: 361px) and (max-width: 480px) {
+    .variety-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .chem-tag {
+      font-size: 9px;
+    }
+    .moa-badge {
+      font-size: 10.5px;
+      padding: 2px 5px;
+    }
+    .drug-name {
+      font-size: 12px;
+    }
+    .drug-active {
+      font-size: 9.5px;
+    }
+  }
+
+  /* 품종 섹션이 1개뿐일 때 전체 너비 */
+  .variety-grid .variety-section:only-child {
+    grid-column: 1 / -1;
+    border-right: none;
+  }
+
+  /* 품종 섹션이 2개일 때 (5회차 등) */
+  .variety-grid .variety-section:first-child:nth-last-child(2),
+  .variety-grid .variety-section:nth-child(2):last-child {
+    grid-column: span 1;
+  }
+
+  /* 품종 섹션 */
+  .variety-section {
+    padding: 10px 12px;
+    border-right: 1px solid #f0d8e4;
+  }
+  .variety-section:last-child { border-right: none; }
+
+  .variety-label {
+    font-size: 10.5px; font-weight: 700;
+    color: white; background: var(--pink-mid);
+    border-radius: 4px; padding: 2px 8px;
+    display: inline-block; margin-bottom: 8px;
+    white-space: nowrap;
+  }
+  .variety-label.alt { background: #7b5ea7; }
+  .variety-label.alt2 { background: #2e7d32; }
+
+  /* 약제 블록 */
+  .drug-block { padding: 5px 0; }
+  .drug-block + .drug-block {
+    border-top: 1px dashed #eee; margin-top: 5px; padding-top: 8px;
+  }
+  .drug-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .drug-name.anti { color: var(--red); }
+  .drug-badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 3px; }
+  .drug-active { font-size: 10.5px; color: #6d8a96; font-style: italic; margin-top: 1px; }
+  .drug-moa { font-size: 10px; color: #999; margin-top: 1px; line-height: 1.4; }
+
+  /* MOA 배지 */
+  .moa-badge {
+    display: inline-flex; align-items: center;
+    border-radius: 4px; padding: 2px 7px;
+    font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; letter-spacing: 0.3px;
+    font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .moa-가2  { background: #7b1fa2; color: white; }
+  .moa-라3  { background: #880e4f; color: white; }
+  .moa-다2  { background: #6a1b9a; color: white; }
+  .moa-다3  { background: #2e7d32; color: white; }
+  .moa-차1  { background: #2e7d32; color: white; }
+  .moa-다5  { background: #00838f; color: white; }
+  .moa-나2  { background: #00695c; color: white; }
+  .moa-사1  { background: #1565c0; color: white; }
+  .moa-카   { background: #4e342e; color: white; }
+  .moa-미   { background: #e65100; color: white; }
+  .moa-항생 { background: #c62828; color: white; }
+
+  .chem-tag {
+    display: inline-block;
+    background: #eceff1; color: #37474f;
+    border-radius: 3px; padding: 1px 6px;
+    font-size: 10px; font-weight: 500;
+    border: 1px solid #cfd8dc;
+    white-space: nowrap; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 주의사항 카드 */
+  .notes {
+    margin: 0 12px 24px;
+    background: var(--gold-light);
+    border: 1px solid #f0d080;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .notes-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--gold); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .notes p {
+    font-size: 12px; color: #5d4037;
+    line-height: 1.7; margin-bottom: 5px;
+    padding-left: 10px; position: relative;
+  }
+  .notes p::before {
+    content: '•'; position: absolute; left: 0;
+    color: var(--gold); font-weight: 700;
+  }
+  .notes p:last-child { margin-bottom: 0; }
+  .notes strong { color: var(--red); }
+
+  /* 전체 펼치기/접기 버튼 */
+  .expand-all-wrap {
+    padding: 8px 12px 2px;
+    display: flex; gap: 8px;
+  }
+  .expand-btn {
+    flex: 1; padding: 8px;
+    border-radius: 8px; border: 1px solid var(--pink-border);
+    background: white; color: var(--pink-mid);
+    font-size: 12px; font-weight: 700; font-family: inherit;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .expand-btn:active { background: var(--pink-pale); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>2026 사과원 살균제 살포체계<br><span>(화상병 발생지역 및 인접지역)</span></h1>
+  <p class="subtitle">국내 작용기작 기호(농약관리법 기준) 및 화학계열 표시</p>
+  <p class="source">자료 출처 : 엄재열 경북대 명예교수</p>
+</div>
+
+<!-- 품종 탭 -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="setVariety('all')">전체보기</button>
+  <button class="tab-btn" onclick="setVariety('fuji')">후지</button>
+  <button class="tab-btn" onclick="setVariety('sinanogold')">시나노골드</button>
+  <button class="tab-btn" onclick="setVariety('mid')">중생종</button>
+</div>
+
+<!-- 범례 -->
+<div class="legend-wrap">
+  <button class="legend-toggle" onclick="toggleLegend(this)">
+    <span>📋 작용기작 기호 범례</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="legend-body" id="legendBody">
+    <div class="legend-item"><span class="moa-badge moa-라3">라3</span> 단백질합성저해(항생제)</div>
+    <div class="legend-item"><span class="moa-badge moa-다2">다2</span> 호흡저해·SDHI</div>
+    <div class="legend-item"><span class="moa-badge moa-다3">다3</span> 호흡저해·QoI</div>
+    <div class="legend-item"><span class="moa-badge moa-차1">차1</span> 호흡저해·QoI(혼합제)</div>
+    <div class="legend-item"><span class="moa-badge moa-다5">다5</span> 호흡저해·ATP합성저해·디니트로아니린계</div>
+    <div class="legend-item"><span class="moa-badge moa-사1">사1</span> 스테롤생합성저해·EBI(DMI)</div>
+    <div class="legend-item"><span class="moa-badge moa-카">카</span> 다점접촉</div>
+    <div class="legend-item"><span class="moa-badge moa-미">미분류</span> 작용기작 미분류</div>
+    <div class="legend-item"><span class="moa-badge moa-항생">항생</span> 항생제(세균방제)</div>
+  </div>
+</div>
+
+<!-- 전체 펼치기/접기 -->
+<div class="expand-all-wrap">
+  <button class="expand-btn" onclick="expandAll()">▼ 전체 펼치기</button>
+  <button class="expand-btn" onclick="collapseAll()">▲ 전체 접기</button>
+</div>
+
+<!-- 카드 목록 -->
+<div class="card-list">
+
+  <!-- 1회차 -->
+  <div class="card" data-round="1" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">1</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">4월 중순 · 홍뢰기</span>
+        </div>
+        <div class="card-disease"><span class="fire">갈반, 화상병</span> · 필수 살포</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">보르도액 (IC-412)</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">무기구리계</span></div>
+          <div class="drug-active">황산구리 + 생석회</div>
+          <div class="drug-moa">다점접촉 · 구리이온 효소 저해 · 예방성</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 특 -->
+  <div class="card special" data-round="특" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">특</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">개화시작 (10% 개화)</span>
+        </div>
+        <div class="card-disease"><span class="fire">화상병 예방</span> · 항생제 살포</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name anti">항생제</div>
+          <div class="drug-badges"><span class="moa-badge moa-항생">항생</span><span class="chem-tag">라3 · 카수가마이신/스트렙토마이신계</span></div>
+          <div class="drug-moa">단백질합성 저해 · 세균(화상병균) 방제</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 2회차 -->
+  <div class="card" data-round="2" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">2</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">5월 상순 · 낙화기</span>
+          <span class="card-interval">만개 5일 후</span>
+        </div>
+        <div class="card-disease">갈반, 검무늬썩음병 · 항생제 혼용</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">카디스</div>
+          <div class="drug-badges"><span class="moa-badge moa-다2">다2</span><span class="chem-tag">SDHI · 카복사마이드계</span></div>
+          <div class="drug-active">Fluxapyroxad</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">미래빛</div>
+          <div class="drug-badges"><span class="moa-badge moa-다2">다2</span><span class="chem-tag">SDHI · 피라졸카복사마이드계</span></div>
+          <div class="drug-active">Pydiflumetofen</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">비긴엔</div>
+          <div class="drug-badges"><span class="moa-badge moa-다2">다2</span><span class="chem-tag">SDHI · 피라진카복사마이드계</span></div>
+          <div class="drug-active">Pyraziflumid</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">골드타임</div>
+          <div class="drug-badges"><span class="moa-badge moa-다2">다2</span><span class="chem-tag">SDHI · 피라졸카복사마이드계</span></div>
+          <div class="drug-active">Penthiopyrad</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name anti">(+항생제)</div>
+          <div class="drug-badges"><span class="moa-badge moa-항생">항생</span><span class="chem-tag">라3 · 화상병 예방 목적 혼용</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 3회차 -->
+  <div class="card" data-round="3" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">3</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">5월 중순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">갈반, 적성, 그을음</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">살림꾼</div>
+          <div class="drug-badges"><span class="moa-badge moa-사1">사1</span><span class="chem-tag">EBI · 트리아졸계</span></div>
+          <div class="drug-active">Metconazole</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 4회차 -->
+  <div class="card" data-round="4" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">4</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">5월 하순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">갈반, 탄저, 점무늬낙엽, 그을음</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">안트라콜</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">유기유황계</span></div>
+          <div class="drug-active">Propineb</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 5회차 -->
+  <div class="card" data-round="5" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">5</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">6월 상순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">갈반, 검무늬, 탄저, 그을음</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold" style="grid-column: span 2;">
+        <span class="variety-label">후지 · 시나노골드</span>
+        <div class="drug-block">
+          <div class="drug-name">아미스타* +포리람</div>
+          <div class="drug-badges"><span class="moa-badge moa-다3">다3</span><span class="chem-tag">QoI · 스트로빌루린계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">디치오카바메이트계</span></div>
+          <div class="drug-active">Azoxystrobin + Metiram</div>
+          <div class="drug-moa">미토콘드리아 전자전달 저해 · 저항성 관리 혼용</div>
+        </div>
+      </div>
+      <div class="variety-section variety-mid">
+        <span class="variety-label alt2">중생종</span>
+        <div class="drug-block">
+          <div class="drug-name">아미스타+포리람</div>
+          <div class="drug-badges"><span class="moa-badge moa-다3">다3</span><span class="chem-tag">QoI · 스트로빌루린계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">디치오카바메이트계</span></div>
+        </div>
+      </div></div>
+      <div style="padding: 8px 14px 10px; font-size: 11.5px; color: var(--red); background: #fff0f0; border-top: 2px solid #fcc; font-weight: 600;">
+        ⚠️ 전 품종 공통 주의 : 썸머킹·갈라 등 일부 품종 아미스타 약해 → 포리람만 사용 / 포리람 500배 가용
+      </div>
+    </div>
+  </div>
+
+  <!-- 6회차 -->
+  <div class="card" data-round="6" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">6</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">6월 중순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">갈반, 탄저병</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">아로빈 + 1/2델란</div>
+          <div class="drug-badges">
+            <span style="font-size:10.5px;color:#555;margin-right:2px">아로빈:</span>
+            <span class="moa-badge moa-차1">차1</span><span class="chem-tag">벤조티아디아졸계</span>
+            <span class="moa-badge moa-카">카</span><span class="chem-tag">퀴논계</span>
+          </div>
+          <div class="drug-badges" style="margin-top:3px">
+            <span style="font-size:10.5px;color:#555;margin-right:2px">델란:</span>
+            <span class="moa-badge moa-카">카</span><span class="chem-tag">퀴논계</span>
+          </div>
+          <div class="drug-active">아로빈: Acibenzolar-S-methyl + Dithianon / 델란: Dithianon</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 7회차 -->
+  <div class="card" data-round="7" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">7</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">6월 하순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">탄저, 갈반</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold" style="grid-column: span 2;">
+        <span class="variety-label">후지 · 시나노골드</span>
+        <div class="drug-block">
+          <div class="drug-name">우람</div>
+          <div class="drug-badges"><span class="moa-badge moa-다5">다5</span><span class="chem-tag">디니트로아니린계</span></div>
+          <div class="drug-active">Fluazinam</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">후론사이드</div>
+          <div class="drug-badges"><span class="moa-badge moa-다5">다5</span><span class="chem-tag">디니트로아니린계</span></div>
+          <div class="drug-active">Fluazinam</div>
+          <div class="drug-moa">ATP 합성 저해 · 비특이적 호흡 저해</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">프로파티</div>
+          <div class="drug-badges"><span class="moa-badge moa-다5">다5</span><span class="chem-tag">디니트로아니린계</span></div>
+          <div class="drug-active">Fluazinam</div>
+        </div>
+        <div class="drug-block" style="border-top: 1px solid #e0c8d0; margin-top:6px; padding-top:8px;">
+          <div style="font-size:11px; font-weight:700; color:#888; margin-bottom:5px;">▶ 조건부 추가 살포</div>
+          <div class="drug-name">보르도액</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">무기구리계</span></div>
+          <div class="drug-active">황산구리 + 생석회</div>
+        </div>
+        <div style="margin-top:8px; padding:7px 10px; font-size:11.5px; color:#b04000; background:#fff5ee; border-radius:6px; border:1px solid #ffcc99; font-weight:600;">
+          ⚠️ 갈색무늬병이 심하면 보르도액 살포
+        </div>
+      </div>
+      <div class="variety-section variety-mid">
+        <span class="variety-label alt2">중생종</span>
+        <div class="drug-block">
+          <div class="drug-name">우람</div>
+          <div class="drug-badges"><span class="moa-badge moa-다5">다5</span><span class="chem-tag">디니트로아니린계</span></div>
+          <div class="drug-active">Fluazinam</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">후론사이드</div>
+          <div class="drug-badges"><span class="moa-badge moa-다5">다5</span><span class="chem-tag">디니트로아니린계</span></div>
+          <div class="drug-active">Fluazinam</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">프로파티</div>
+          <div class="drug-badges"><span class="moa-badge moa-다5">다5</span><span class="chem-tag">디니트로아니린계</span></div>
+          <div class="drug-active">Fluazinam</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 8회차 -->
+  <div class="card" data-round="8" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">8</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">7월 상순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">탄저, 갈반 · 더운 시간대 회피</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">베푸란 + 캡탄</div>
+          <div class="drug-badges">
+            <span class="moa-badge moa-카">카</span><span class="chem-tag">구아니단계</span><span style="font-size:10.5px;color:#888;margin-left:2px">베푸란</span>
+            <span class="moa-badge moa-카">카</span><span class="chem-tag">트리할로메칠치오계</span><span style="font-size:10.5px;color:#888;margin-left:2px">캡탄</span>
+          </div>
+          <div class="drug-active">베푸란: Iminoctadine triacetate / 캡탄: Captan 500배 가용</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 9회차 -->
+  <div class="card" data-round="9" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">9</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">7월 중순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">탄저, 갈반</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold" style="grid-column: span 2;">
+        <span class="variety-label">후지 · 시나노골드</span>
+        <div class="drug-block">
+          <div class="drug-name">델란 / <span style="color:var(--red)">아로빈+1/2델란</span></div>
+          <div class="drug-badges">
+            <span style="font-size:10.5px;color:#555;margin-right:2px">델란:</span>
+            <span class="moa-badge moa-카">카</span><span class="chem-tag">퀴논계</span>
+          </div>
+          <div class="drug-badges" style="margin-top:3px">
+            <span style="font-size:10.5px;color:#555;margin-right:2px">아로빈:</span>
+            <span class="moa-badge moa-차1">차1</span><span class="chem-tag">벤조티아디아졸계</span>
+            <span class="moa-badge moa-카">카</span><span class="chem-tag">퀴논계</span>
+          </div>
+          <div class="drug-active">델란: Dithianon / 아로빈: Acibenzolar-S-methyl + Dithianon</div>
+          <div class="drug-moa">갈반이 남아 있으면 아로빈+1/2델란으로 대체</div>
+        </div>
+      </div>
+      <div class="variety-section variety-mid">
+        <span class="variety-label alt2">중생종</span>
+        <div class="drug-block">
+          <div class="drug-name">델란</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">퀴논계</span></div>
+          <div class="drug-active">Dithianon</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 10회차 -->
+  <div class="card" data-round="10" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">10</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">7월 하순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">검무늬, 탄저</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold variety-mid">
+        <span class="variety-label">후지 · 시나노골드 · 중생종 공통</span>
+        <div class="drug-block">
+          <div class="drug-name">홀펫</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">프탈리마이드계</span></div>
+          <div class="drug-active">Folpet</div>
+          <div class="drug-moa">다점접촉 · 보호살균(예방성)</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 11회차 -->
+  <div class="card" data-round="11" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">11</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">8월 상순</span>
+          <span class="card-interval">10~11일</span>
+        </div>
+        <div class="card-disease">검무늬 · 탄저발생시 포리람 혼용</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold" style="grid-column: span 2;">
+        <span class="variety-label">후지 · 시나노골드</span>
+        <div class="drug-block">
+          <div class="drug-name">실바코 (+포리람)</div>
+          <div class="drug-badges"><span class="moa-badge moa-사1">사1</span><span class="chem-tag">EBI · 트리아졸계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">디치오카바메이트계</span></div>
+          <div class="drug-active">Tetraconazole + Metiram</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">렌비어 (+포리람)</div>
+          <div class="drug-badges"><span class="moa-badge moa-사1">사1</span><span class="chem-tag">EBI · 트리아졸계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">디치오카바메이트계</span></div>
+          <div class="drug-active">Mefentrifluconazole + Metiram</div>
+        </div>
+        <div class="drug-block">
+          <div class="drug-name">살림꾼 (+포리람)</div>
+          <div class="drug-badges"><span class="moa-badge moa-사1">사1</span><span class="chem-tag">EBI · 트리아졸계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">디치오카바메이트계</span></div>
+          <div class="drug-active">Metconazole + Metiram</div>
+        </div>
+      </div>
+      <div class="variety-section variety-mid">
+        <span class="variety-label alt2">중생종</span>
+        <div class="drug-block">
+          <div class="drug-name">아리미소진</div>
+          <div class="drug-badges"><span class="moa-badge moa-차1">차1</span><span class="chem-tag">벤조티아디아졸계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">유기염소계</span></div>
+          <div class="drug-active">Acibenzolar-S-methyl + Chlorothalonil</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 12회차 -->
+  <div class="card" data-round="12" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">12</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">8월 하순</span>
+          <span class="card-interval">15일</span>
+        </div>
+        <div class="card-disease">&nbsp;</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji">
+        <span class="variety-label">후지</span>
+        <div class="drug-block">
+          <div class="drug-name">삼진왕</div>
+          <div class="drug-badges"><span class="moa-badge moa-사1">사1</span><span class="chem-tag">EBI · 트리아졸계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">구아니단계</span></div>
+          <div class="drug-active">Difenoconazole + Iminoctadine-triacetate</div>
+        </div>
+      </div>
+      <div class="variety-section variety-sinanogold">
+        <span class="variety-label alt">시나노골드</span>
+        <div class="drug-block">
+          <div class="drug-name">아리미소진</div>
+          <div class="drug-badges"><span class="moa-badge moa-차1">차1</span><span class="chem-tag">벤조티아디아졸계</span><span class="moa-badge moa-카">카</span><span class="chem-tag">유기염소계</span></div>
+          <div class="drug-active">Acibenzolar-S-methyl + Chlorothalonil</div>
+        </div>
+      </div>
+      <div class="variety-section variety-mid">
+        <span class="variety-label alt2">중생종</span>
+        <div class="drug-block">
+          <div class="drug-name">머판</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">트리할로메칠치오계</span></div>
+          <div class="drug-active">Captan</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 13회차 -->
+  <div class="card" data-round="13" onclick="toggleCard(this)">
+    <div class="card-header">
+      <div class="round-badge">13</div>
+      <div class="card-header-info">
+        <div class="card-header-top">
+          <span class="card-time">9월 상순</span>
+          <span class="card-interval">15일</span>
+        </div>
+        <div class="card-disease">&nbsp;</div>
+      </div>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body"><div class="variety-grid">      <div class="variety-section variety-fuji variety-sinanogold" style="grid-column: span 2;">
+        <span class="variety-label">후지 · 시나노골드</span>
+        <div class="drug-block">
+          <div class="drug-name">머판</div>
+          <div class="drug-badges"><span class="moa-badge moa-카">카</span><span class="chem-tag">트리할로메칠치오계</span></div>
+          <div class="drug-active">Captan</div>
+        </div>
+      </div>
+      <div class="variety-section variety-mid">
+        <span class="variety-label alt2">중생종</span>
+        <div style="font-size:12px; color:#aaa; font-style:italic; padding: 4px 0;">해당 없음</div>
+      </div></div>
+    </div>
+  </div>
+
+</div><!-- /card-list -->
+
+<!-- 주의사항 -->
+<div class="notes">
+  <div class="notes-title">⚠️ 주의사항</div>
+  <p>썸머킹, 썸머프린스, 갈라, 시나노레드 등 품종은 <strong>아미스타 사용금지 (약해)</strong>, <strong>포리람만 사용</strong>.</p>
+  <p>특별살포 가능 약제 : <strong>다코닐 (카 · 클로로나이트릴계), 비온엠 (생육중기)</strong></p>
+  <p>9월 중순 약제 살포 필요 시 <strong>홀펫 (카 · 프탈리마이드계) 권장</strong></p>
+  <p><strong>저항성 관리:</strong> 다2(SDHI)·다3(QoI)·사1(EBI)은 순환 사용 권장. 카 계통은 저항성 위험 낮음.</p>
+</div>
+
+<script>
+  // 카드 토글
+  function toggleCard(card) {
+    card.classList.toggle('open');
+  }
+
+  // 전체 펼치기/접기
+  function expandAll() {
+    document.querySelectorAll('.card').forEach(c => c.classList.add('open'));
+  }
+  function collapseAll() {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+  }
+
+  // 범례 토글
+  function toggleLegend(btn) {
+    btn.classList.toggle('open');
+    document.getElementById('legendBody').classList.toggle('open');
+  }
+
+  // 품종 탭 필터
+  let currentVariety = 'all';
+
+  function setVariety(v) {
+    currentVariety = v;
+
+    // 탭 버튼 활성화
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // 품종 섹션 표시/숨김
+    document.querySelectorAll('.variety-section').forEach(sec => {
+      if (v === 'all') {
+        sec.style.display = '';
+      } else {
+        sec.style.display = sec.classList.contains('variety-' + v) ? '' : 'none';
+      }
+    });
+
+    // 카드 본문이 열려있으면 유지, 비어보이는 카드는 닫기
+    document.querySelectorAll('.card').forEach(card => {
+      if (v !== 'all') {
+        const visibleSections = card.querySelectorAll('.variety-section[style=""],.variety-section:not([style])');
+        const hasSomething = [...card.querySelectorAll('.variety-section')].some(sec =>
+          sec.style.display !== 'none'
+        );
+        if (!hasSomething) {
+          card.style.opacity = '0.4';
+        } else {
+          card.style.opacity = '';
+        }
+      } else {
+        card.style.opacity = '';
+      }
+    });
+  }
+</script>
+</body>
+</html>
